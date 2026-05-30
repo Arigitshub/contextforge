@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ContextForge | Cognitive Transcript Post-Processor</title>
+    <meta name="description" content="Technical documentation and interactive guide for ContextForge, a Python library built to extract somatic indicators, action checklist logs, and verbal conflict.">
+    <meta name="keywords" content="ContextForge, Cognitive parsing, somatic extraction, transcript processing python, text parsing regex">
+    <meta name="author" content="SoberMind Labs">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@600;700;800;900&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: hsl(230, 25%, 7%);
+            --card-bg: rgba(13, 20, 38, 0.45);
+            --cyan-accent: hsl(186, 100%, 48%);
+            --magenta-accent: hsl(310, 100%, 48%);
+            --border-glow: rgba(255, 255, 255, 0.08);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: #ffffff;
+            line-height: 1.6;
+            padding-bottom: 4rem;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        /* Top Navigation Header */
+        header {
+            padding: 2rem 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-glow);
+            margin-bottom: 4rem;
+        }
+
+        .back-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: var(--transition);
+        }
+
+        .back-link:hover {
+            color: var(--cyan-accent);
+        }
+
+        .logo {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--cyan-accent), var(--magenta-accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Hero Doc Header */
+        .hero {
+            margin-bottom: 3rem;
+        }
+
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 3rem;
+            font-weight: 900;
+            margin-bottom: 1rem;
+            letter-spacing: -1px;
+        }
+
+        .badge {
+            background: rgba(224, 0, 255, 0.15);
+            color: var(--magenta-accent);
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border: 1px solid rgba(224, 0, 255, 0.2);
+            display: inline-block;
+            margin-bottom: 1.5rem;
+        }
+
+        .lead {
+            font-size: 1.2rem;
+            color: #a0aec0;
+            font-weight: 300;
+            margin-bottom: 2rem;
+        }
+
+        /* Interactive Simulator */
+        .simulator-section {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-glow);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 4rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .simulator-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--cyan-accent);
+        }
+
+        textarea {
+            width: 100%;
+            height: 120px;
+            background: rgba(5, 8, 20, 0.8);
+            border: 1px solid var(--border-glow);
+            border-radius: 8px;
+            padding: 1rem;
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 0.95rem;
+            resize: none;
+            margin-bottom: 1.5rem;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        textarea:focus {
+            border-color: var(--cyan-accent);
+            box-shadow: 0 0 10px rgba(0, 242, 254, 0.2);
+        }
+
+        .results-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .result-box {
+            background: rgba(10, 15, 30, 0.6);
+            border: 1px solid var(--border-glow);
+            border-radius: 8px;
+            padding: 1.25rem;
+        }
+
+        .result-box h4 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .result-list {
+            list-style: none;
+            font-size: 0.85rem;
+            color: #cbd5e0;
+        }
+
+        .result-list li {
+            padding: 0.4rem 0;
+            border-bottom: 1px solid rgba(255,255,255,0.03);
+        }
+
+        .result-list li:last-child {
+            border-bottom: none;
+        }
+
+        /* Content Sections */
+        h2 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin: 3rem 0 1.5rem 0;
+            border-left: 4px solid var(--magenta-accent);
+            padding-left: 1rem;
+        }
+
+        p {
+            color: #cbd5e0;
+            margin-bottom: 1.5rem;
+        }
+
+        pre {
+            background: #0d1117;
+            padding: 1.5rem;
+            border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.05);
+            overflow-x: auto;
+            margin-bottom: 2rem;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        code {
+            color: #e1e4e8;
+            font-size: 0.95rem;
+        }
+
+        .highlight {
+            color: var(--magenta-accent);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <a href="file:///D:/sobermind-labs/index.html" class="back-link" id="back-home">&larr; Back to SoberMind Labs</a>
+            <div class="logo">ContextForge Docs</div>
+        </header>
+
+        <!-- Hero -->
+        <section class="hero">
+            <span class="badge">Ecosystem Project F</span>
+            <h1 id="title-main">ContextForge</h1>
+            <p class="lead">A rule-based cognitive heuristics engine to dynamically isolate somatic parameters, dialogue argument triggers, and actions files from raw conversational text.</p>
+        </section>
+
+        <!-- Interactive Simulator -->
+        <div class="simulator-section" id="live-parser-demo">
+            <div class="simulator-title">Interactive Cognitive Extractor Simulator</div>
+            <textarea id="rawText" placeholder="Type or paste conversation text here (e.g., 'I felt extremely exhausted during the morning call. We argued about project scopes and clash on details. I must fix the db connection tomorrow.')"></textarea>
+            
+            <div class="results-container">
+                <div class="result-box" id="somatic-box">
+                    <h4 style="color: var(--cyan-accent);">🧠 Somatic Indicators</h4>
+                    <ul class="result-list" id="somaticList">
+                        <li>No indicators detected.</li>
+                    </ul>
+                </div>
+                <div class="result-box" id="conflict-box">
+                    <h4 style="color: var(--magenta-accent);">🤝 Conflict & Friction</h4>
+                    <ul class="result-list" id="conflictList">
+                        <li>No conflicts detected.</li>
+                    </ul>
+                </div>
+                <div class="result-box" id="actions-box">
+                    <h4 style="color: hsl(145, 100%, 45%);">⚡ Actions & Commitments</h4>
+                    <ul class="result-list" id="actionsList">
+                        <li>No action items detected.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Documentation Content -->
+        <section id="docs-content">
+            <h2>Core Features</h2>
+            <p>ContextForge processes transcripts or unstructured journals, using regex dictionaries to clean metrics and extract meaningful summaries. Perfect for compiling structured files directly into personal databases or markdown vaults.</p>
+
+            <h2>Installation</h2>
+            <p>Run standard library installation inside the contextforge root path:</p>
+            <pre><code>cd D:\contextforge
+pip install -e .</code></pre>
+
+            <h2>CLI Commands</h2>
+            <p>Pass your raw transcripts into the processor via your standard terminal console:</p>
+            <pre><code>contextforge transcript.txt --output report.md
+# Export raw structured metrics as JSON
+contextforge transcript.txt --json</code></pre>
+
+            <h2>Programmatic API Usage</h2>
+            <pre><code><span class="highlight">from contextforge.core import extract_metrics</span>
+
+text = "I felt tired during the discussion, but I plan to finish the dashboard project."
+data = extract_metrics(text)
+
+print(data["somatic_logs"])
+# Output: ['I felt tired during the discussion']
+print(data["action_items"])
+# Output: ['plan to finish the dashboard project']</code></pre>
+        </section>
+    </div>
+
+    <!-- Interactive Extractor JS Logic -->
+    <script>
+        const somaticKeywords = ["feel", "tired", "sleep", "hurt", "pain", "exhausted", "breath", "anxious", "stressed", "diet", "eat", "hungry"];
+        const conflictKeywords = ["fight", "argue", "mad", "angry", "disagree", "conflict", "friction", "irritated", "clash"];
+        const actionKeywords = ["need to", "must", "plan to", "will do", "have to", "should", "todo", "action", "fix", "write"];
+
+        const rawText = document.getElementById("rawText");
+        const somaticList = document.getElementById("somaticList");
+        const conflictList = document.getElementById("conflictList");
+        const actionsList = document.getElementById("actionsList");
+
+        function parseTranscript() {
+            const text = rawText.value;
+            if (!text.trim()) {
+                somaticList.innerHTML = "<li>No indicators detected.</li>";
+                conflictList.innerHTML = "<li>No conflicts detected.</li>";
+                actionsList.innerHTML = "<li>No action items detected.</li>";
+                return;
+            }
+
+            // Split into sentences
+            const sentences = text.split(/(?<=[.!?])\s+/);
+            
+            const somaticMatches = [];
+            const conflictMatches = [];
+            const actionMatches = [];
+
+            sentences.forEach(sentence => {
+                const clean = sentence.trim();
+                if (!clean) return;
+
+                // Somatic check
+                let foundSomatic = false;
+                for (let kw of somaticKeywords) {
+                    const regex = new RegExp("\\b" + kw, "i");
+                    if (regex.test(clean)) {
+                        somaticMatches.push(clean);
+                        foundSomatic = true;
+                        break;
+                    }
+                }
+
+                // Conflict check
+                let foundConflict = false;
+                for (let kw of conflictKeywords) {
+                    const regex = new RegExp("\\b" + kw, "i");
+                    if (regex.test(clean)) {
+                        conflictMatches.push(clean);
+                        foundConflict = true;
+                        break;
+                    }
+                }
+
+                // Actions check
+                for (let kw of actionKeywords) {
+                    const regex = new RegExp("\\b" + kw, "i");
+                    if (regex.test(clean)) {
+                        actionMatches.push(clean);
+                        break;
+                    }
+                }
+            });
+
+            // Update UI list helpers
+            somaticList.innerHTML = somaticMatches.length ? somaticMatches.map(s => `<li>${s}</li>`).join("") : "<li>No indicators detected.</li>";
+            conflictList.innerHTML = conflictMatches.length ? conflictMatches.map(c => `<li>${c}</li>`).join("") : "<li>No conflicts detected.</li>";
+            actionsList.innerHTML = actionMatches.length ? actionMatches.map(a => `<li>${a}</li>`).join("") : "<li>No action items detected.</li>";
+        }
+
+        rawText.addEventListener("input", parseTranscript);
+        // Initial parse of placeholder message to show it works
+        rawText.value = "I felt extremely exhausted during the morning call. We argued about project scopes and clashed on details. I must fix the db connection tomorrow.";
+        parseTranscript();
+    </script>
+</body>
+</html>
