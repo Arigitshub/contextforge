@@ -9,10 +9,9 @@ A zero-dependency rule-based cognitive heuristics processor. ContextForge parses
 - **Zero-Dependency:** Uses standard regex structures to deliver instant results on local terminals.
 
 ## Installation
-Navigate to the directory and run local setup:
+ContextForge is bundled within the `omniscribe` package. To install it directly from PyPI:
 ```bash
-cd contextforge
-pip install -e .
+pip install omniscribe
 ```
 
 ## Quick Start
