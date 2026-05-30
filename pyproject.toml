@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61.0.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "contextforge"
+version = "1.0.0"
+description = "Cognitive post-processor for stripping metrics, somatic logs, and summaries from raw transcripts"
+readme = "README.md"
+requires-python = ">=3.7"
+dependencies = []
+
+[project.scripts]
+contextforge = "contextforge.core:main"
+
+[tool.setuptools]
+packages = ["contextforge"]
